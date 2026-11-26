@@ -27,14 +27,31 @@ class DatabaseHelper(context: Context): SQLiteOpenHelper(context, "users.db", nu
     fun readAll(): ArrayList<User> {
         val database = readableDatabase
         val cursor = database.rawQuery("SELECT * FROM users", null)
-        return
+
+        cursor.moveToFirst()
+        val userList = ArrayList<User>()
+        while(cursor.moveToNext()) {
+            val id = cursor.getInt(cursor.getColumnIndexOrThrow("id")) // what
+            val username = cursor.getString(cursor.getColumnIndexOrThrow("username"))
+            val password = cursor.getString(cursor.getColumnIndexOrThrow("password"))
+            userList.add(User(id, username, password))
+        }
+        return userList
     }
 
     fun update(id: Int, username: String, password: String) {
         val database = writableDatabase
+
+        val conVal = ContentValues()
+        conVal.put("username", username)
+        conVal.put("password", password)
+
+        database.update("users", conVal, "id=?",arrayOf(id.toString()))
     }
 
     fun delete(id: Int) {
+        val database = writableDatabase
 
+        database.delete("users", "id=?", arrayOf(id.toString()))
     }
 }
